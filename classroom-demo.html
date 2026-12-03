@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>班級點名與課堂紀錄｜LT Lab 示範</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f3;color:#163335;font:16px system-ui,sans-serif}main{max-width:960px;margin:auto;padding:22px}h1{margin:0 0 6px}.version{color:#486669;margin-inline-start:8px;white-space:nowrap}h2{font-size:1rem;margin:0 0 10px}.toolbar,.links,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}button,input,select,textarea{font:inherit;border:1px solid #b9cece;border-radius:8px;background:white;color:inherit;padding:9px;min-height:44px}button{cursor:pointer}button[aria-pressed="true"]{background:#116763;color:white;border-color:#116763}button[data-recorded="true"][data-color="green"],.activity-badge[data-color="green"]{background:#d8f1df;color:#174b29;border-color:#69a77b}button[data-recorded="true"][data-color="yellow"],.activity-badge[data-color="yellow"],#attendance button[aria-pressed="true"][data-color="yellow"]{background:#fff0b9;color:#654800;border-color:#c7a13e}button[data-recorded="true"][data-color="red"],.activity-badge[data-color="red"],#attendance button[aria-pressed="true"][data-color="red"]{background:#ffe1dd;color:#812c26;border-color:#d68680}#remarks button[aria-pressed="true"]{background:#ffdfbe;color:#773c10;border-color:#d89153}#participation button{min-width:52px;font-size:1.2rem}button:disabled{opacity:.55;cursor:wait}.primary{background:#116763;color:white;border-color:#116763}.room{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.desk,dialog{border:1px solid #c8dbdb;border-radius:14px;background:white;padding:14px}.group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0 10px}.seat{min-width:0;padding:7px 4px;min-height:70px;background:#fff;border-color:#d4e0e1;border-inline-start:var(--attendance-width,6px) solid var(--attendance-color,#93a4ab)}
+#period{max-width:100%}.project-group{grid-template-columns:repeat(2,minmax(0,1fr))}.empty-seat{display:grid;place-items:center;color:#637b7c;border:1px dashed #c7d5d5;border-radius:7px;min-height:70px;font-size:.78rem}.score-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.score-rules label{display:grid}.score-rules input{width:100%;min-width:0}.seat[data-att="出席"]{border-inline-start-color:#d4e0e1}
+.seat-name{font-weight:700;overflow-wrap:anywhere}
+.attendance-legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin:0 0 12px;padding:0;list-style:none;font-size:.8rem;color:#375354}
+.attendance-legend li{display:inline-flex;align-items:center;gap:5px}
+.attendance-legend li::before{content:"";display:inline-block;width:var(--attendance-width,6px);height:13px;border-radius:2px;background:var(--attendance-color,#93a4ab)}
+.seat:focus-visible{outline:2px solid #116763;outline-offset:2px}
+.seat span,.seat small{display:block}.seat .activity-summary{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:4px}.activity-badge{border:1px solid;border-radius:4px;padding:1px 4px;font-weight:600}.leader{display:inline-block;border:1px solid #e3c886;border-radius:4px;padding:0 3px;color:#725212}.assistant{display:inline-block;border:1px solid #a9cfeb;border-radius:4px;padding:0 3px;color:#24587b}[data-att="曠課"]{--attendance-color:#ce473d}[data-att="曠課晚到"]{--attendance-color:#d77a2f}[data-att="遲到"]{--attendance-color:#c59a21}[data-att="請假"]{--attendance-color:#7973b7}[data-att="出席"]{--attendance-width:1px}.front{text-align:center;padding:12px;background:#163335;color:white;border-radius:9px;margin-top:12px}dialog{width:min(92vw,480px);max-height:88vh}#student .dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#student .dialog-header h2{margin:10px 0}#studentAttendance[data-state="遲到"],#studentAttendance[data-state="曠課"]{display:inline-block;padding:3px 7px;border-radius:5px}#studentAttendance[data-state="遲到"]{background:#fff0b9;color:#654800}#studentAttendance[data-state="曠課"]{background:#ffe1dd;color:#812c26}dialog::backdrop{background:#1238}textarea{width:100%}#status{min-height:1.5em}#history{max-height:180px;overflow:auto;padding-left:20px;margin:0}#history li{margin:4px 0}.remove-record{margin-left:8px;color:#8c3029;border-color:#e3b7b0}label{display:inline-flex;align-items:center;gap:5px}small{font-size:.78rem}@media(max-width:600px){main{padding:12px}.room{grid-template-columns:1fr}.desk{order:var(--desk)}}
+.demo-nav a,.demo-shots a{color:#116763}.demo-nav{margin-bottom:12px}.demo-copy{max-width:670px;line-height:1.6;margin:8px 0}.demo-shots{font-size:.85rem;margin:5px 0}
+</style></head>
+<body><main><nav class="demo-nav"><a href="./">← 教師數位工具箱</a></nav><h1>班級點名與課堂紀錄</h1><p class="demo-copy">張家銘老師為生活科技課設計的客製化工具。點座位即可登記出勤、加扣分與參與度，也能匯出紀錄。上方可切換兩個示範班和專題四人桌。</p><div><span id="mode"></span></div>
+<div class="toolbar"><input id="date" type="date" aria-label="日期"><select id="period" aria-label="課程"></select></div>
+<div class="links"><button id="reload">重新整理紀錄</button><button id="export">匯出本節 CSV</button><button id="semesterExport" type="button">學期匯出</button><button class="primary" id="finish">課程結束</button></div>
+<div class="demo-shots"><a href="./assets/classroom-demo-seats.webp">座位圖截圖</a> · <a href="./assets/classroom-demo-record.webp">學生明細截圖</a></div><div id="status" role="status" aria-live="polite"></div><section id="seating" aria-label="座位圖"><ul class="attendance-legend" aria-label="出勤色條圖例">
+  <li data-att="遲到">遲到</li>
+  <li data-att="曠課晚到">曠課後到班</li>
+  <li data-att="曠課">整節未到</li>
+  <li data-att="待點名">待點名</li>
+</ul>
+<div class="room" id="room"></div><div class="front">黑板、電視／講台</div></section>
+<dialog id="student"><header class="dialog-header"><h2 id="studentTitle"><span id="studentName"></span> <span id="studentAttendance"></span></h2><button type="button" id="closeStudentTop">關閉</button></header><p id="assistantContact" hidden>聯絡電話 <span id="phone" aria-live="polite"></span></p><div class="actions" id="attendance"></div>
+<div id="arrivalEditor" hidden>
+  <label for="arrival">到班時間</label>
+  <input type="time" id="arrival" aria-describedby="arrivalHint">
+  <p id="arrivalHint"></p>
+</div>
+<div class="actions" id="remarks" role="group" aria-label="備註"><strong>備註</strong></div>
+<div id="classroomActions"><h2>快速加扣分</h2><div class="actions" id="deductions"></div><h2 id="participationTitle">參與度</h2><div class="actions" id="participation" role="group" aria-labelledby="participationTitle"></div></div><section aria-labelledby="historyTitle"><h2 id="historyTitle">本節明細</h2><ul id="history"></ul></section><p id="studentStatus" role="status"></p><button id="closeStudent">關閉</button></dialog>
+<dialog id="semesterDialog">
+  <h2>學期匯出</h2><p id="semesterLabel"></p>
+  <label>班級<select id="reportScope"><option value="">全部班級</option><option value="current">目前班級</option></select></label>
+  <p>填入每次加扣的分數，扣分填負數，留空不計。基準分留空時從 0 計算。</p>
+  <div id="scoreRules" class="score-rules"></div>
+  <p id="reportStatus" role="status"></p>
+  <div class="actions"><button id="reportSummary">班級成績總表 CSV</button><button id="reportDetails">課堂紀錄明細 CSV</button><button id="closeReport">關閉</button></div>
+</dialog></main>
+<script>
+const demos = Object.fromEntries([['101',36],['102',30],['912',18]].map(([code,size])=>{
+  const project = code==='912';
+  const width = project ? 2 : 3;
+  return [code,Array.from({length:size},(_,i)=>({
+    no:i+1,name:'示範學生 '+String(i+1).padStart(2,'0'),desk:Math.floor(i/(width*2))+1,
+    side:Math.floor(i/width)%2+1,slot:i%width+1,role:project?'':i===0?'小老師':i%6===2?'組長':''
+  }))];
+}));
+let roster = [], desks = {}, names = new Map(), assistantNo, leaderNos = new Set();
+const rosterCache = new Map();
+function setRoster(students) {
+  roster = students;
+  names = new Map(students.map(s=>[s.no,s.name]));
+  assistantNo = isProjectCourse() ? undefined : students.find(s=>s.role==='小老師')?.no;
+  leaderNos = new Set(isProjectCourse() ? [] : students.filter(s=>s.role==='組長').map(s=>s.no));
+  desks = Object.fromEntries([1,2,3,4,5,6].map(desk=>[desk,[[null,null,null],[null,null,null]]]));
+  for (const s of students) if (s.desk) desks[s.desk][s.side-1][s.slot-1] = s.no;
+}
+const byId = id => document.getElementById(id);
+const cloud = false;
+const storageKey = (code=classCode())=>'lt-public-classroom-demo-v1-'+code;
+const choices = ['遲到','曠課'];
+const participationLevels = new Map([['○','積極'],['△','偶爾未投入'],['×','經常未投入']]);
+function participationFor(no) {
+  return classroomEvents(no).findLast(row=>row.kind==='參與度')?.value || '';
+}
+const eventClock = new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'
+});
+function eventTime(row) {
+  if (!row.time) return '';
+  const time = new Date(row.time);
+  return Number.isFinite(time.getTime()) ? eventClock.format(time) : '';
+}
+function recordedAt(row) {
+  const stamp = /^(\d{13})-/.exec(row.id);
+  return stamp ? Number(stamp[1]) : Date.parse(row.time) || 0;
+}
+function timedLabel(row) {
+  const time = eventTime(row);
+  return row.value + (time ? '（'+time+'）' : '');
+}
+function remarkFor(no) {
+  return records.findLast(row=>row.no===no && row.kind==='備註')?.value || '';
+}
+const deductionLabels = new Map([['上課睡覺','睡覺'],['未經允許使用手機','手機']]);
+let records = [], selected, busy = false, loaded = false, pending = null, arrivalStatus = '', lastAttendanceChoice = '';
+byId('mode').textContent = cloud ? 'Google 試算表' : '互動展示｜使用虛構名單，操作紀錄只存在目前瀏覽器';
+byId('date').value = new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
+const periodTimes = [
+  ['08:10','09:00'],['09:10','10:00'],['10:10','11:00'],['11:10','12:00'],
+  ['13:00','13:50'],['14:00','14:50'],['15:00','15:50'],['15:55','16:45']
+];
+const timetable = Object.fromEntries(Array.from({length:7},(_,day)=>[day,
+  [[1,'101'],[2,'101'],[3,'102'],[4,'102'],[5,'912'],[6,'912']]]));
+const courseTitles = {'101':'示範甲班','102':'示範乙班','912':'示範專題'};
+let dailyCourses = [], activeTimetable = cloud ? {} : timetable;
+const scheduleCache = new Map();
+function courseTitle(code) {
+  return courseTitles[code] || code+' 班';
+}
+function selectedCourse() {
+  return dailyCourses.find(([period])=>String(period)===byId('period').value);
+}
+function rosterAvailable() {
+  return roster.length > 0;
+}
+function populateCourses() {
+  const date = byId('date').value;
+  const weekday = new Date(date+'T00:00:00Z').getUTCDay();
+  dailyCourses = activeTimetable[weekday] || [];
+  const picker = byId('period');
+  picker.replaceChildren();
+  if (!dailyCourses.length) {
+    picker.add(new Option('當天無排課',''));
+    return;
+  }
+  for (const [period,code] of dailyCourses) {
+    picker.add(new Option('第 '+period+' 節 · '+courseTitle(code),String(period)));
+  }
+  const slot = dailyCourses[0];
+  picker.value = String(slot[0]);
+}
+const lesson = () => byId('date').value + '/' + byId('period').value;
+const classCode = () => selectedCourse()?.[1] || '';
+function isProjectCourse() { return ['905','912'].includes(classCode()); }
+function termFor(date) {
+  const [year,month] = date.split('-').map(Number);
+  return (year-1911-(month<8 ? 1 : 0))+'-'+(month>=8 || month===1 ? '1' : '2');
+}
+function samePreviousClass() {
+  const period = Number(byId('period').value);
+  return dailyCourses.some(([p,code])=>p===period-1 && code===classCode());
+}
+function status(message) {
+  byId('status').textContent = message;
+  byId('studentStatus').textContent = message;
+}
+function latestLessonRows(rows) {
+  const seen = new Set();
+  return rows.slice().reverse().flatMap(row => {
+    if (row.kind !== '出勤' && row.kind !== '備註') return [row];
+    const seats = row.no === 0 ? row.note.split(',') : [String(row.no)];
+    const remaining = seats.filter(seat => {
+      const key = row.lesson + '/' + row.kind + '/' + seat;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (!remaining.length) return [];
+    return [{...row, time:'', note:row.no === 0 ? remaining.join(',') : row.note}];
+  }).reverse();
+}
+function withoutStudentRecord(rows,lesson,id,no) {
+  const latest = latestLessonRows(rows);
+  const removeRemark = latest.some(row=>row.lesson===lesson && row.id===id && row.no===no && row.kind==='出勤');
+  return latest.flatMap(row => {
+    if (removeRemark && row.lesson===lesson && row.no===no && row.kind==='備註') return [];
+    if (row.lesson !== lesson || row.id !== id) return [row];
+    if (row.no !== 0) return row.no === no ? [] : [row];
+    if (row.kind !== '出勤' || row.value !== '完成點名') return [row];
+    const seats = row.note.split(',').filter(seat=>seat!==String(no));
+    return seats.length ? [{...row,note:seats.join(',')}] : [];
+  });
+}
+function withLessonRecord(rows,entry) {
+  if (entry.kind === '備註') {
+    const absent = {...entry,id:entry.id+'a',kind:'出勤',value:'曠課',note:'',time:''};
+    return latestLessonRows([...rows,absent,entry]);
+  }
+  const clearRemarkSeats = entry.kind !== '出勤' ? [] :
+    (entry.value === '出席' || (entry.no !== 0 && entry.note)) ? [String(entry.no)] :
+    entry.value === '完成點名' ? entry.note.split(',') : [];
+  const remaining = rows.filter(row=>!(row.kind==='備註' && row.lesson===entry.lesson &&
+    clearRemarkSeats.includes(String(row.no))));
+  return latestLessonRows([...remaining,entry]);
+}
+function carryPreviousAbsences(rows,lesson) {
+  const [date,period] = lesson.split('/');
+  if (Number(period) < 2) return rows;
+  const current = rows.filter(row=>row.lesson===lesson);
+  if (current.some(row=>row.kind==='課程' && ['結束','已沿用曠課'].includes(row.value))) return rows;
+  const previous = rows.filter(row=>row.lesson===date+'/'+(Number(period)-1));
+  if (!previous.some(row=>row.kind==='課程' && row.value==='結束')) return rows;
+
+  const recordedSeats = new Set(latestLessonRows(current).filter(row=>row.kind==='出勤')
+    .flatMap(row=>row.no===0 ? row.note.split(',').map(Number) : [row.no]));
+  const batchId = Date.now()+'-'+Math.random().toString(36).slice(2);
+  const carried = latestLessonRows(previous)
+    .filter(row=>row.kind==='出勤' && row.no>0 && ['曠課','缺席'].includes(row.value) &&
+      !row.note && !recordedSeats.has(row.no))
+    .map(row=>({id:batchId+'a'+row.no,lesson,kind:'出勤',value:'曠課',no:row.no,note:'',time:''}));
+  return [...rows,...carried,{id:batchId,lesson,kind:'課程',value:'已沿用曠課',no:0,note:'',time:''}];
+}
+function localRows(code=classCode()) { return JSON.parse(localStorage.getItem(storageKey(code)) || '[]'); }
+function lastAttendance(no) {
+  return records.findLast(r=>r.kind==='出勤' && (r.no===no || (r.no===0 && r.note.split(',').includes(String(no)))));
+}
+function attendance(no) {
+  const last = lastAttendance(no);
+  if (last?.no === 0) return '出席';
+  if (!last || last.value==='待點名') return lessonEndRecord() ? '出席' : '待點名';
+  return last.value==='缺席' ? '曠課' : last.value;
+}
+function arrivalTime(no) {
+  const last = lastAttendance(no);
+  return last?.no === no && ['曠課','遲到'].includes(last.value) ? last.note : '';
+}
+function absentAllPeriod(no) {
+  return attendance(no)==='曠課' && !arrivalTime(no);
+}
+function classroomEvents(no) {
+  if (absentAllPeriod(no)) return [];
+  return records.filter(row=>row.no===no && row.kind!=='出勤' && row.kind!=='備註');
+}
+function attendanceSummary(no) {
+  const state = attendance(no);
+  const time = arrivalTime(no);
+  if (time) return state+' · '+time+' 到班';
+  if (state === '曠課') return '曠課 · 未到班';
+  if (state === '遲到') return '遲到 · 未記時間';
+  return state;
+}
+function button(label, fn) {
+  const element = document.createElement('button');
+  element.textContent = label;
+  element.onclick = fn;
+  return element;
+}
+function lessonEndRecord() {
+  return records.findLast(row=>row.kind==='課程' && row.no===0 && row.value==='結束');
+}
+function seatCard(no) {
+  const card = button('',() => openStudent(no));
+  card.className = 'seat';
+  const state = attendance(no);
+  card.dataset.att = state==='曠課' && arrivalTime(no) ? '曠課晚到' : state;
+  const heading = document.createElement('small');
+  heading.textContent = String(no).padStart(2,'0');
+  if (no === assistantNo || leaderNos.has(no)) {
+    const badge = document.createElement('b');
+    badge.className = no === assistantNo ? 'assistant' : 'leader';
+    badge.textContent = no === assistantNo ? '小老師' : '組長';
+    heading.append(' ',badge);
+  }
+  const name = document.createElement('span');
+  name.className = 'seat-name';
+  name.textContent = names.get(no);
+  const summary = document.createElement('small');
+  summary.className = 'activity-summary';
+  const classroom = classroomEvents(no);
+  const count = classroom.filter(r=>r.kind==='答題').length;
+  const events = new Set(classroom.filter(r=>r.kind==='扣分')
+    .map(row=>deductionLabels.get(row.value) || row.value));
+  const summaryItems = [...events].map(label=>[label,'red']);
+  if (count) summaryItems.unshift(['答題 '+count,'green']);
+  const level = participationFor(no);
+  const participationCount = classroom.filter(r=>r.kind==='參與度').length;
+  if (level) summaryItems.push(['參與 '+level+'（'+participationCount+' 筆）',participationColors[level]]);
+  for (const [label,color] of summaryItems) {
+    const badge = document.createElement('b');
+    badge.className = 'activity-badge';
+    badge.dataset.color = color;
+    badge.textContent = label;
+    summary.append(badge);
+  }
+  const remark = remarkFor(no);
+  card.setAttribute('aria-label',[heading.textContent,name.textContent,attendanceSummary(no),remark,...summaryItems.map(([label])=>label)].filter(Boolean).join('，'));
+  card.append(heading,name);
+  if (summaryItems.length) card.append(summary);
+  return card;
+}
+function render() {
+  const ended = !!lessonEndRecord();
+  byId('finish').textContent = ended ? '重新開啟課程' : '課程結束';
+  const available = rosterAvailable();
+  const project = isProjectCourse();
+  byId('seating').hidden = !available;
+  byId('room').replaceChildren();
+  if (!available) return;
+  for (const desk of roster.some(s=>s.desk) ? [6,5,4,3,2,1] : []) {
+    const section = document.createElement('section');
+    section.className = 'desk';
+    section.style.setProperty('--desk',desk);
+    const title = document.createElement('h2');
+    title.textContent = '第 '+desk+(project?' 組':' 桌');
+    section.append(title);
+    for (const side of [2,1]) {
+      const label = document.createElement('small');
+      label.textContent = desk+'-'+side+' 組';
+      const group = document.createElement('div');
+      group.className = project ? 'group project-group' : 'group';
+      for (const no of desks[desk][side-1].slice(0,project?2:3)) {
+        if (no) group.append(seatCard(no));
+        else {
+          const empty = document.createElement('div');
+          empty.className = 'empty-seat';
+          empty.textContent = '空位';
+          group.append(empty);
+        }
+      }
+      if (!project) section.append(label);
+      section.append(group);
+    }
+    byId('room').append(section);
+  }
+  const unassigned = roster.filter(student=>!student.desk);
+  if (unassigned.length) {
+    const section = document.createElement('section');
+    section.className = 'desk';
+    const title = document.createElement('h2');
+    title.textContent = '未排座位';
+    const group = document.createElement('div');
+    group.className = 'group';
+    for (const student of unassigned) group.append(seatCard(student.no));
+    section.append(title,group);
+    byId('room').append(section);
+  }
+  if (selected) {
+    syncAttendanceAndRemarkLights();
+    byId('classroomActions').hidden = absentAllPeriod(selected);
+    for (const id of ['deductions','participation']) {
+      for (const choice of byId(id).children) {
+        const {kind,item,label,description} = choice.dataset;
+        const count = records.filter(row=>row.no===selected && row.kind===kind && row.value===item).length;
+        choice.dataset.recorded = String(count > 0);
+        choice.textContent = label + (count ? ' '+count : '');
+        choice.setAttribute('aria-label',description+'，本節已記 '+count+' 筆');
+      }
+    }
+    byId('studentName').textContent = selected+' 號 '+names.get(selected);
+    byId('studentAttendance').textContent = attendanceSummary(selected);
+    byId('studentAttendance').dataset.state = attendance(selected);
+    byId('history').replaceChildren();
+    const state = attendance(selected);
+    const arrival = arrivalTime(selected);
+    const leave = state==='曠課' && !arrival ? remarkFor(selected) : '';
+    const remarks = leave ? [] : records.filter(r=>r.no===selected && r.kind==='備註');
+    const history = [...classroomEvents(selected),...remarks];
+    if (state!=='待點名' && state!=='出席') {
+      const value = leave ? state+'（'+leave+'）' : state;
+      history.push({...lastAttendance(selected),no:selected,value,note:arrival});
+    }
+    const recordOrder = new Map(records.map((row,index)=>[row.id,index]));
+    history.sort((a,b)=>recordedAt(a)-recordedAt(b) || recordOrder.get(a.id)-recordOrder.get(b.id));
+    for (const row of history) {
+      const item = document.createElement('li');
+      const value = row.value === '缺席' && row.kind === '出勤' ? '曠課' : row.value;
+      const level = row.kind==='參與度' ? ' '+participationLevels.get(value) : '';
+      const time = ['參與度','答題','扣分'].includes(row.kind) ? eventTime(row) : '';
+      const label = ['扣分','出勤'].includes(row.kind) ? value :
+        row.kind==='答題' ? '答題' : row.kind+' · '+value+level;
+      item.textContent = (time ? time+' · ' : '')+label+(row.note?' · '+row.note:'');
+      if (row.id) {
+        const description = item.textContent;
+        const remove = button('刪除',()=>deleteStudentRecord(row,description));
+        remove.className = 'remove-record';
+        remove.setAttribute('aria-label','刪除 '+item.textContent);
+        remove.disabled = busy || !loaded || ended;
+        item.append(remove);
+      }
+      byId('history').append(item);
+    }
+  }
+}
+function openStudent(no) {
+  selected = no;
+  lastAttendanceChoice = attendance(no);
+  closeArrivalEditor();
+  render();
+  byId('assistantContact').hidden = no !== assistantNo;
+  byId('student').showModal();
+  if (no === assistantNo) loadAssistantPhone();
+}
+function controls(disabled) {
+  for (const id of ['date','arrival']) byId(id).disabled = disabled;
+  byId('period').disabled = disabled || !dailyCourses.length;
+  byId('reload').disabled = disabled || !byId('date').value;
+  for (const id of ['finish','export']) byId(id).disabled = disabled || !rosterAvailable();
+  const editingDisabled = disabled || !loaded || !!lessonEndRecord();
+  for (const b of byId('history').querySelectorAll('.remove-record')) b.disabled = editingDisabled;
+  for (const b of byId('remarks').querySelectorAll('button')) b.disabled = editingDisabled;
+  for (const id of ['attendance','deductions','participation']) {
+    for (const b of byId(id).children) b.disabled = editingDisabled;
+  }
+}
+async function load() {
+  busy = true;
+  loaded = false;
+  records = [];
+  selected = null;
+  setRoster([]);
+  render();
+  controls(true);
+  status('讀取紀錄中…');
+  try {
+    if (!byId('date').value) { status('請選擇日期'); return; }
+    if (!selectedCourse()) { status('當天無排課'); return; }
+    if (cloud) {
+      const key = termFor(byId('date').value)+'/'+classCode();
+      const cached = rosterCache.get(key);
+      const result = await call('readLesson',lesson(),classCode(),!cached,samePreviousClass());
+      const students = result.students || cached;
+      if (students.length) rosterCache.set(key,students);
+      setRoster(students);
+      records = result.records;
+    } else if (demos[classCode()]) {
+      setRoster(demos[classCode()]);
+      const stored = localRows();
+      const updated = samePreviousClass() ? carryPreviousAbsences(stored,lesson()) : stored;
+      if (updated !== stored) localStorage.setItem(storageKey(),JSON.stringify(updated));
+      records = latestLessonRows(updated.filter(row=>row.lesson===lesson()));
+    }
+    if (!rosterAvailable()) { status(cloud ? '此課程尚未設定名單' : '請選擇示範課程'); return; }
+    loaded = true;
+    status(lessonEndRecord() ? '本節課程已結束' : records.some(row=>row.no!==0 || row.kind==='出勤') ? '已載入本節紀錄' : '本節尚無紀錄');
+  } catch (error) { status('讀取失敗：'+error.message); }
+  finally { busy = false; controls(false); render(); }
+}
+async function save(kind,value,no,note='') {
+  if (busy || !loaded || lessonEndRecord() || (absentAllPeriod(no) && ['答題','扣分','參與度'].includes(kind))) return;
+  const data = {lesson:lesson(),kind,value,no,note};
+  const key = JSON.stringify(data);
+  if (pending?.key !== key) {
+    const clickedAt = new Date();
+    pending = {key,id:clickedAt.getTime()+'-'+Math.random().toString(36).slice(2),time:clickedAt.toISOString()};
+  }
+  const row = {...data,id:pending.id,time:kind==='出勤' ? '' : pending.time};
+  busy = true;
+  controls(true);
+  status('儲存中…');
+  try {
+    if (cloud) records = await call('saveRecord',row,classCode());
+    else {
+      const all = localRows();
+      if (all.some(r=>r.lesson===row.lesson && r.kind==='課程' && r.value==='結束')) {
+        throw Error('本節課程已結束，請重新整理');
+      }
+      const updated = all.some(r=>r.id===row.id) ? latestLessonRows(all) : withLessonRecord(all,row);
+      localStorage.setItem(storageKey(),JSON.stringify(updated));
+      records = updated.filter(r=>r.lesson===lesson());
+    }
+    pending = null;
+    status(kind==='課程' ? '已儲存並結束課程' : '已儲存');
+    return true;
+  } catch (error) { status('儲存失敗：'+error.message+'。可再按一次重試。'); }
+  finally { busy = false; controls(false); render(); }
+}
+function syncAttendanceAndRemarkLights() {
+  const active = arrivalStatus || attendance(selected);
+  for (const choice of byId('attendance').children) {
+    choice.setAttribute('aria-pressed',String(active===choice.textContent));
+  }
+  const showRemark = active!=='出席' && !arrivalStatus;
+  for (const choice of byId('remarks').querySelectorAll('button')) {
+    choice.disabled = busy || !loaded || !!lessonEndRecord();
+    choice.setAttribute('aria-pressed',String(showRemark && choice.textContent===remarkFor(selected)));
+  }
+}
+function closeArrivalEditor() {
+  byId('arrivalEditor').hidden = true;
+  byId('arrival').value = '';
+  arrivalStatus = '';
+  syncAttendanceAndRemarkLights();
+}
+for (const value of choices) {
+  const choice = button(value,()=>{
+    const sameDraft = arrivalStatus===value;
+    const repeated = lastAttendanceChoice===value;
+    lastAttendanceChoice = value;
+    closeArrivalEditor();
+    if (sameDraft) return;
+    const active = attendance(selected)===value;
+    if (active && value!=='曠課') {
+      return deleteStudentRecord({...lastAttendance(selected),no:selected},value,false);
+    }
+    if (value==='曠課' && (!active || !repeated)) return save('出勤',value,selected);
+    arrivalStatus = value;
+    if (value==='曠課') byId('arrival').value = arrivalTime(selected);
+    byId('arrival').required = value==='遲到';
+    byId('arrivalHint').textContent = value==='遲到' ? '選擇到班時間後會自動儲存。' :
+      '選擇時間後會自動儲存。留空代表整節未到。';
+    byId('arrivalEditor').hidden = false;
+    syncAttendanceAndRemarkLights();
+    byId('arrival').focus();
+  });
+  choice.setAttribute('aria-pressed','false');
+  choice.dataset.color = {'遲到':'yellow','曠課':'red'}[value] || '';
+  byId('attendance').append(choice);
+}
+byId('arrival').onchange = async ()=>{
+  const input = byId('arrival');
+  if (busy || !loaded || !arrivalStatus || !input.reportValidity()) return;
+  if (!input.value && !arrivalTime(selected)) return;
+  if (await save('出勤',arrivalStatus,selected,input.value)) closeArrivalEditor();
+  else input.value = '';
+};
+for (const value of ['公假','病假']) {
+  const choice = button(value,async()=>{
+    if (await save('備註',value,selected)) {
+      lastAttendanceChoice = '曠課';
+      closeArrivalEditor();
+    }
+  });
+  choice.setAttribute('aria-pressed','false');
+  byId('remarks').append(choice);
+}
+function addCountButton(group,kind,item,label,color,description=label) {
+  const choice = button(label,()=>save(kind,item,selected));
+  Object.assign(choice.dataset,{kind,item,label,color,description});
+  choice.title = description;
+  byId(group).append(choice);
+}
+addCountButton('deductions','答題','+1','答題','green');
+for (const [item,label] of deductionLabels) addCountButton('deductions','扣分',item,label,'red',item);
+const participationColors = {'○':'green','△':'yellow','×':'red'};
+for (const [symbol,label] of participationLevels) {
+  addCountButton('participation','參與度',symbol,symbol,participationColors[symbol],symbol+' '+label);
+}
+byId('closeStudent').onclick = byId('closeStudentTop').onclick = () => byId('student').close();
+async function loadAssistantPhone() {
+  byId('phone').textContent = cloud ? '讀取中…' : '示範版未提供電話';
+  if (!cloud) return;
+  try {
+    const phone = await call('readPhone',lesson(),classCode());
+    if (!phone) { byId('phone').textContent='尚未填入手機號碼'; return; }
+    const link = document.createElement('a');
+    link.href = 'tel:'+phone;
+    link.textContent = phone;
+    byId('phone').replaceChildren(link);
+  } catch (error) { byId('phone').textContent='讀取失敗：'+error.message; }
+}
+async function deleteStudentRecord(row,description,confirmDelete=true) {
+  if (busy || !loaded || lessonEndRecord() || row.lesson !== lesson()) return;
+  if (confirmDelete && !confirm('刪除 '+names.get(row.no)+' 的這筆紀錄？\n'+description)) return;
+  busy = true;
+  controls(true);
+  status('刪除中…');
+  try {
+    if (cloud) {
+      records = await call('deleteRecord',row.lesson,row.id,row.no,classCode());
+    } else {
+      const updated = withoutStudentRecord(localRows(),row.lesson,row.id,row.no);
+      localStorage.setItem(storageKey(),JSON.stringify(updated));
+      records = latestLessonRows(updated.filter(item=>item.lesson===lesson()));
+    }
+    status('已刪除這筆紀錄');
+  } catch (error) { status('刪除失敗：'+error.message+'。可再按一次重試。'); }
+  finally { busy = false; controls(false); render(); }
+}
+async function reopenLesson(endRecord) {
+  busy = true;
+  controls(true);
+  status('重新開啟課程中…');
+  try {
+    if (cloud) {
+      records = await call('undoRollCall',lesson(),endRecord.id,classCode());
+    } else {
+      const updated = latestLessonRows(localRows()).filter(r=>r.lesson!==lesson() || r.id!==endRecord.id);
+      localStorage.setItem(storageKey(),JSON.stringify(updated));
+      records = updated.filter(r=>r.lesson===lesson());
+    }
+    status('已重新開啟課程');
+  } catch (error) { status('重新開啟失敗：'+error.message+'。可再按一次重試。'); }
+  finally { busy = false; controls(false); render(); }
+}
+byId('finish').onclick = () => {
+  if (busy || !loaded) return;
+  const endRecord = lessonEndRecord();
+  if (endRecord) return reopenLesson(endRecord);
+  return save('課程','結束',0);
+};
+byId('period').onchange = load;
+async function loadDate(refresh=false) {
+  const date = byId('date').value;
+  if (cloud && date) {
+    const term = termFor(date);
+    if (refresh) scheduleCache.delete(term);
+    if (!scheduleCache.has(term)) {
+      busy = true;
+      controls(true);
+      byId('semesterExport').disabled = true;
+      byId('seating').hidden = true;
+      status('讀取課表中…');
+      try {
+        scheduleCache.set(term,await call('readSchedule',date));
+      } catch (error) {
+        activeTimetable = {};
+        populateCourses();
+        loaded = false;
+        status('讀取課表失敗：'+error.message);
+        return;
+      } finally {
+        busy = false;
+        byId('semesterExport').disabled = false;
+        controls(false);
+      }
+    }
+    activeTimetable = scheduleCache.get(term);
+  }
+  const previousPeriod = byId('period').value;
+  populateCourses();
+  if (refresh && dailyCourses.some(([period])=>String(period)===previousPeriod)) byId('period').value = previousPeriod;
+  return load();
+}
+byId('date').onchange = ()=>loadDate();
+byId('reload').onclick = ()=>{
+  rosterCache.delete(termFor(byId('date').value)+'/'+classCode());
+  return loadDate(true);
+};
+
+byId('export').onclick = () => {
+  if (!loaded) return;
+  const lines = [['日期／節次','班級','座號','姓名','出勤','到班時間','備註','答題次數','扣分合計','扣分項目（台灣時間）','參與度（台灣時間）','表現紀錄']];
+  for (const {no,name} of roster) {
+    const rows = classroomEvents(no);
+    const absent = absentAllPeriod(no);
+    const deductions = rows.filter(r=>r.kind==='扣分');
+    lines.push([lesson(),classCode(),no,name,attendance(no),arrivalTime(no),remarkFor(no),absent ? '' : rows.filter(r=>r.kind==='答題').length,absent ? '' : -deductions.length,deductions.map(timedLabel).join('；'),rows.filter(r=>r.kind==='參與度').map(timedLabel).join('；'),rows.filter(r=>r.kind==='表現').map(r=>r.value+(r.note?'：'+r.note:'')).join('；')]);
+  }
+  downloadCsv(lines,classCode()+'-'+lesson().replace('/','-第')+'節.csv');
+};
+function downloadCsv(lines,filename) {
+  const clean = cell => {
+    const value = String(cell ?? '');
+    const safe = typeof cell !== 'number' && /^[\s]*[=+\-@]/.test(value) ? "'"+value : value;
+    return '"'+safe.replaceAll('"','""')+'"';
+  };
+  const url = URL.createObjectURL(new Blob(['\uFEFF'+lines.map(r=>r.map(clean).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href=url;
+  link.download = filename;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const scoreItems = [
+  ['base','基準分'],['late','遲到'],['absent','整節曠課'],['lateAbsent','曠課後到班'],
+  ['official','公假'],['sick','病假'],['answer','答題'],['sleep','睡覺'],['phone','手機'],
+  ['circle','參與度 ○'],['triangle','參與度 △'],['cross','參與度 ×']
+];
+for (const [key,label] of scoreItems) {
+  const field = document.createElement('label');
+  const input = document.createElement('input');
+  input.id = 'score-'+key;
+  input.type = 'number';
+  input.step = 'any';
+  field.append(label,input);
+  byId('scoreRules').append(field);
+}
+function reportLines(data,weights,details) {
+  const events = ['late','absent','lateAbsent','official','sick','answer','sleep','phone','circle','triangle','cross'];
+  const lines = details ?
+    [['學年學期','班級','日期／節次','座號','姓名','類型','紀錄','備註／到班時間','登記時間（台灣）','計入總表']] :
+    [['學年學期','班級','座號','姓名','出席節數',...scoreItems.slice(1).map(([,label])=>label+'次數'),'試算成績']];
+  const eventKeys = new Map([
+    ['答題','answer'],['上課睡覺','sleep'],['未經允許使用手機','phone'],['○','circle'],['△','triangle'],['×','cross']
+  ]);
+  for (const classroom of data.classes) {
+    const classesByLesson = new Map();
+    const studentNames = new Map(classroom.students.map(s=>[s.no,s.name]));
+    for (const row of classroom.records) {
+      if (!classesByLesson.has(row.lesson)) classesByLesson.set(row.lesson,[]);
+      classesByLesson.get(row.lesson).push(row);
+      if (row.no && !studentNames.has(row.no)) studentNames.set(row.no,'');
+    }
+    const orderedLessons = [...classesByLesson].sort(([a],[b])=>a.localeCompare(b))
+      .map(([lesson,rows])=>[lesson,latestLessonRows(rows)]);
+    for (const [no,name] of [...studentNames].sort((a,b)=>a[0]-b[0])) {
+      const counts = Object.fromEntries(events.map(key=>[key,0]));
+      let present = 0;
+      for (const [lesson,rows] of orderedLessons) {
+        const attendance = rows.find(row=>row.kind==='出勤' &&
+          (row.no===no || (row.no===0 && row.note.split(',').includes(String(no)))));
+        const remark = rows.find(row=>row.kind==='備註' && row.no===no);
+        const absent = ['曠課','缺席'].includes(attendance?.value) && !attendance.note;
+        const ended = rows.some(row=>row.kind==='課程' && row.value==='結束');
+        if (attendance?.value==='遲到') counts.late++;
+        else if (absent) counts[remark?.value==='公假'?'official':remark?.value==='病假'?'sick':'absent']++;
+        else if (attendance?.value==='曠課') counts.lateAbsent++;
+        else if (attendance?.value==='出席' || attendance?.no===0 ||
+                 (ended && (!attendance || attendance.value==='待點名'))) present++;
+
+        const activities = rows.filter(row=>row.no===no && ['答題','扣分','參與度','表現'].includes(row.kind));
+        for (const row of activities) {
+          const key = eventKeys.get(row.kind==='答題' ? row.kind : row.value);
+          if (!absent && key) counts[key]++;
+        }
+        if (details) {
+          const mark = attendance?.no===0 ? {...attendance,value:'出席',note:''} : attendance;
+          const implicit = !mark && ended ? [{kind:'出勤',value:'出席',note:''}] : [];
+          for (const row of [...(mark ? [mark] : implicit),...(remark ? [remark] : []),...activities]) {
+            const ignored = absent && activities.includes(row);
+            lines.push([data.term,classroom.code,lesson,no,name,row.kind,row.value,row.note || '',
+              eventTime(row),ignored?'否：整節未到':'是']);
+          }
+        }
+      }
+      if (!details) {
+        const total = (weights.base || 0)+events.reduce((sum,key)=>sum+counts[key]*(weights[key] || 0),0);
+        lines.push([data.term,classroom.code,no,name,present,...events.map(key=>counts[key]),
+          Object.keys(weights).length ? Math.round(total*100)/100 : '']);
+      }
+    }
+  }
+  return lines;
+}
+byId('semesterExport').onclick = ()=>{
+  if (!byId('date').value) return status('請選一個該學期的日期');
+  byId('semesterLabel').textContent = '學期 '+termFor(byId('date').value)+'（依首頁日期判定）';
+  byId('reportScope').options[1].disabled = !classCode();
+  if (!classCode()) byId('reportScope').value = '';
+  byId('reportStatus').textContent = '';
+  byId('semesterDialog').showModal();
+};
+byId('closeReport').onclick = ()=>byId('semesterDialog').close();
+async function exportSemester(details) {
+  const weights = {};
+  if (!details) for (const [key] of scoreItems) {
+    const field = byId('score-'+key);
+    if (!field.reportValidity()) return;
+    if (field.value !== '') weights[key] = Number(field.value);
+  }
+  const buttons = ['reportSummary','reportDetails','closeReport'];
+  for (const id of buttons) byId(id).disabled = true;
+  byId('reportStatus').textContent = '正在整理學期資料…';
+  try {
+    const date = byId('date').value;
+    const code = byId('reportScope').value ? classCode() : '';
+    const term = termFor(date);
+    const data = {term,classes:Object.keys(demos).filter(item=>!code || code===item).map(item=>({
+      code:item,students:demos[item],records:localRows(item).filter(row=>termFor(row.lesson.split('/')[0])===term)
+    }))};
+    if (!data.classes.some(item=>item.students.length || item.records.length)) throw Error('此學期沒有已設定的班級資料');
+    downloadCsv(reportLines(data,weights,details),data.term+'-'+(code || '全部班級')+'-'+(details?'課堂明細':'成績總表')+'.csv');
+    byId('reportStatus').textContent = '已產生 CSV';
+  } catch (error) { byId('reportStatus').textContent = '匯出失敗：'+error.message; }
+  finally { for (const id of buttons) byId(id).disabled = false; }
+}
+byId('reportSummary').onclick = ()=>exportSemester(false);
+byId('reportDetails').onclick = ()=>exportSemester(true);
+loadDate();
+</script></body></html>
