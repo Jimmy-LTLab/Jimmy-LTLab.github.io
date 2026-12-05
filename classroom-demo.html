@@ -1,5 +1,17 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>班級點名與課堂紀錄｜LT Lab 示範</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G5VDTGHEQZ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-G5VDTGHEQZ', {
+  page_location: location.origin + location.pathname,
+  allow_google_signals: false,
+  allow_ad_personalization_signals: false
+});
+</script>
+
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f3;color:#163335;font:16px system-ui,sans-serif}main{max-width:960px;margin:auto;padding:22px}h1{margin:0 0 6px}.version{color:#486669;margin-inline-start:8px;white-space:nowrap}h2{font-size:1rem;margin:0 0 10px}.toolbar,.links,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}button,input,select,textarea{font:inherit;border:1px solid #b9cece;border-radius:8px;background:white;color:inherit;padding:9px;min-height:44px}button{cursor:pointer}button[aria-pressed="true"]{background:#116763;color:white;border-color:#116763}button[data-recorded="true"][data-color="green"],.activity-badge[data-color="green"]{background:#d8f1df;color:#174b29;border-color:#69a77b}button[data-recorded="true"][data-color="yellow"],.activity-badge[data-color="yellow"],#attendance button[aria-pressed="true"][data-color="yellow"]{background:#fff0b9;color:#654800;border-color:#c7a13e}button[data-recorded="true"][data-color="red"],.activity-badge[data-color="red"],#attendance button[aria-pressed="true"][data-color="red"]{background:#ffe1dd;color:#812c26;border-color:#d68680}#remarks button[aria-pressed="true"]{background:#ffdfbe;color:#773c10;border-color:#d89153}#participation button{min-width:52px;font-size:1.2rem}button:disabled{opacity:.55;cursor:wait}.primary{background:#116763;color:white;border-color:#116763}.room{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.desk,dialog{border:1px solid #c8dbdb;border-radius:14px;background:white;padding:14px}.group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0 10px}.seat{min-width:0;padding:7px 4px;min-height:70px;background:#fff;border-color:#d4e0e1;border-inline-start:var(--attendance-width,6px) solid var(--attendance-color,#93a4ab)}
 #period{max-width:100%}.project-group{grid-template-columns:repeat(2,minmax(0,1fr))}.empty-seat{display:grid;place-items:center;color:#637b7c;border:1px dashed #c7d5d5;border-radius:7px;min-height:70px;font-size:.78rem}.score-rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.score-rules label{display:grid}.score-rules input{width:100%;min-width:0}.seat[data-att="出席"]{border-inline-start-color:#d4e0e1}
